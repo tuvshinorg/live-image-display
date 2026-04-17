@@ -14,7 +14,25 @@ const STYLE = `
   white-space: nowrap;
 `;
 
-const buttons = new Map(); // img element -> button element
+let enabled = true;
+const buttons = new Map();
+
+// Check saved state on load
+chrome.storage.local.get(['liveEnabled'], ({ liveEnabled }) => {
+  enabled = liveEnabled !== false;
+  if (enabled) initAll();
+});
+
+// Listen for toggle from popup
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action !== 'setEnabled') return;
+  enabled = msg.enabled;
+  if (enabled) {
+    initAll();
+  } else {
+    removeAll();
+  }
+});
 
 function createButton(img) {
   if (buttons.has(img)) return;
@@ -38,7 +56,6 @@ function createButton(img) {
 
 function updatePosition(img, btn) {
   const r = img.getBoundingClientRect();
-  // Жижиг эсвэл харагдахгүй зураг дээр товч нуух
   if (r.width < 30 || r.height < 30 ||
       r.bottom < 0 || r.top > window.innerHeight ||
       r.right < 0 || r.left > window.innerWidth) {
@@ -51,6 +68,7 @@ function updatePosition(img, btn) {
 }
 
 function updateAll() {
+  if (!enabled) return;
   buttons.forEach((btn, img) => {
     if (!document.body.contains(img)) {
       btn.remove();
@@ -62,20 +80,26 @@ function updateAll() {
 }
 
 function tryInit(img) {
-  if (buttons.has(img)) return;
+  if (!enabled || buttons.has(img)) return;
   if (img.naturalWidth < 30) {
-    // Ачааллаагүй бол load дуусахыг хүлээ
     img.addEventListener('load', () => tryInit(img), { once: true });
     return;
   }
   createButton(img);
 }
 
-// Хуудас дахь бүх зураг дээр товч үүсгэ
-document.querySelectorAll('img').forEach(tryInit);
+function initAll() {
+  document.querySelectorAll('img').forEach(tryInit);
+}
 
-// Динамик зураг (lazy load гэх мэт) ажиглах
+function removeAll() {
+  buttons.forEach((btn) => btn.remove());
+  buttons.clear();
+}
+
+// Watch for new images
 const observer = new MutationObserver((mutations) => {
+  if (!enabled) return;
   for (const m of mutations) {
     for (const node of m.addedNodes) {
       if (node.nodeName === 'IMG') tryInit(node);
@@ -85,9 +109,6 @@ const observer = new MutationObserver((mutations) => {
 });
 observer.observe(document.documentElement, { childList: true, subtree: true });
 
-// Scroll/resize үед байрлал шинэчлэх
 window.addEventListener('scroll', updateAll, { passive: true, capture: true });
 window.addEventListener('resize', updateAll, { passive: true });
-
-// Layout өөрчлөлтөд зориулж аажим давтамжтай шинэчлэл
 setInterval(updateAll, 500);
