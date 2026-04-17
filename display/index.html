@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Дүрс</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #img.visible { opacity: 1; }
+    #placeholder {
+      color: #444;
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      text-align: center;
+      line-height: 2;
+      pointer-events: none;
+    }
+    #placeholder span { display: block; font-size: 48px; }
+
+    /* Windows Explorer-оос drag хийх үед харагдах overlay */
+    #drop-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      border: 4px dashed #1565c0;
+      background: rgba(21, 101, 192, 0.15);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 22px;
+      pointer-events: none;
+    }
+    #drop-overlay.active { display: flex; }
+    #drop-overlay span { font-size: 64px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div id="drop-overlay">
+    <span>📂</span>
+    Зургийг энд тавина уу
+  </div>
+
+  <div id="placeholder">
+    <span>🖼️</span>
+    Зураг сонгогдоогүй байна<br>
+    <small>Зураг дээр баруун товч → "Live дэлгэц рүү илгээх"</small><br>
+    <small style="color:#555">эсвэл файлыг энд чирж тавина уу</small>
+  </div>
+  <img id="img" src="" alt="live" />
+
+  <script src="display.js"></script>
+</body>
+</html>
